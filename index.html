@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The return trip · Ontal</title>
+<style>
+:root{color-scheme:light;--ink:#21332d;--green:#1c5848;--rule:#bac8bb;--paper:#f8f6ed}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:17px/1.5 system-ui,sans-serif}main{max-width:810px;margin:auto;padding:32px clamp(18px,5vw,60px) 64px}
+header{border-bottom:1px solid var(--green);padding-bottom:12px;color:var(--green);letter-spacing:.12em;font-size:.78rem}header a{float:right;letter-spacing:normal;color:inherit}h1,h2{font-family:Georgia,serif;font-weight:normal}h1{font-size:clamp(2.7rem,8vw,4.5rem);letter-spacing:-.05em;line-height:1;margin:45px 0 16px}h2{font-size:1.45rem;margin:0 0 12px}section{border-top:1px solid var(--rule);padding:22px 0}p{margin:.5em 0 1em}label{display:block;font-weight:600}select,button{font:inherit;padding:9px 13px;border:1px solid var(--green);border-radius:4px;background:#fff;color:var(--ink)}button{cursor:pointer}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #a95413;outline-offset:2px}button.primary{color:white;background:var(--green)}.row{display:flex;align-items:end;gap:14px;flex-wrap:wrap}.field{flex:1;min-width:150px}select{width:100%}.readout{background:#e6ece1;padding:16px;margin:16px 0}.readout strong{font-family:Georgia,serif;font-size:1.45rem}.muted{font-size:.9rem}li{padding:.25em}summary{cursor:pointer}footer{font-size:.85rem;color:#4a5b51;margin-top:26px} [hidden]{display:none!important}
+</style></head><body><main><header>ONTAL <a href="paper.pdf">Read the two-page paper (PDF)</a></header><h1>The return trip</h1>
+<p>A push failed when the gate scraped the dirt. Lifting worked. Does this gate usually stick, or does clearance matter? Choose an action, record its forecast, then try either outcome.</p>
+<section><h2>What will you try?</h2><div class="row"><div class="field"><label for="clearance">Clearance</label><select id="clearance"><option value="clear">Clear beneath the rail</option><option value="low">Low, scraping the dirt</option></select></div><div class="field"><label for="action">Action</label><select id="action"><option value="push">Push</option><option value="lift">Lift and push</option></select></div></div>
+<div class="readout" aria-live="polite" id="forecast"></div>
+<button class="primary" id="commit">Record prediction</button>
+<div id="outcomes" hidden><p>Choose the outcome to test.</p><div class="row"><button class="primary" id="opens">Gate opens</button><button id="sticks">Gate sticks</button></div></div></section>
+<section><h2>What carried forward?</h2><p id="belief" aria-live="polite"></p><ol id="history"></ol><button id="reset">Start again</button></section>
+<details><summary>How the experiment works</summary><p>The two explanations start equally weighted. Both assign a 20% chance of opening to a low push and 80% to lifting. For a clear push, the sticky-gate explanation assigns 20% and the clearance explanation assigns 80%.</p><p>The forecast is the weighted average of those chances. After each simulated observation, each weight is multiplied by the likelihood that its explanation assigned to that outcome. The weights are then normalized to sum to one. Repeated outcomes are treated as conditionally independent given the chosen explanation, clearance and action. You choose the outcomes to explore their consequences.</p></details>
+<footer>Hypothetical probabilities from Ontal’s research note <i>Before the next action</i>. This experiment runs entirely in your browser.</footer></main>
+<script>
+const byId = id => document.getElementById(id);
+const clearance = byId("clearance"), action = byId("action");
+let logOdds = 0, recorded = null;
+const percent = value => new Intl.NumberFormat("en", {style:"percent",maximumFractionDigits:1}).format(value);
+function likelihoods(surface, move) {
+  if (move === "lift") return [0.8, 0.8];
+  return [0.2, surface === "clear" ? 0.8 : 0.2];
+}
+function weight() { return 1 / (1 + Math.exp(-logOdds)); }
+function snapshot() {
+  const [sticky, gap] = likelihoods(clearance.value, action.value);
+  return {sticky, gap, chance: sticky * (1 - weight()) + gap * weight(), surface: clearance.value, move: action.value};
+}
+function render() {
+  const chance = (recorded || snapshot()).chance;
+  byId("forecast").textContent = (recorded ? "Recorded prediction" : "Current prediction") + " · " + percent(chance) + " chance the gate opens.";
+  byId("belief").textContent = "Weight on clearance mattering: " + percent(weight()) + ". Weight on this gate usually sticking: " + percent(1 - weight()) + ".";
+  clearance.disabled = action.disabled = Boolean(recorded);
+  byId("outcomes").hidden = !recorded;
+  byId("commit").hidden = Boolean(recorded);
+}
+function observe(opened) {
+  if (!recorded) return;
+  const {sticky, gap, chance, surface, move} = recorded;
+  logOdds += Math.log(opened ? gap / sticky : (1-gap) / (1-sticky));
+  const item = document.createElement("li");
+  item.textContent = surface + " clearance, " + (move === "lift" ? "lift and push" : "push") + ". Predicted " + percent(chance) + " open. Gate " + (opened ? "opened" : "stuck") + ". Clearance explanation now " + percent(weight()) + ".";
+  byId("history").append(item);
+  recorded = null;
+  render();
+  byId("commit").focus();
+}
+byId("commit").onclick = () => { recorded = snapshot(); render(); byId("opens").focus(); };
+byId("opens").onclick = () => observe(true);
+byId("sticks").onclick = () => observe(false);
+byId("reset").onclick = () => { logOdds = 0; recorded = null; clearance.value = "clear"; action.value = "push"; byId("history").replaceChildren(); render(); };
+clearance.onchange = action.onchange = render;
+render();
+</script></body></html>
