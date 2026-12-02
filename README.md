@@ -1,5 +1,7 @@
 # The return trip
 
+[Run the experiment in your browser](https://arekkusu1.github.io/before-the-next-action/) or [read the paper on DEV](https://dev.to/bsewell24/before-the-next-action-14cd).
+
 A browser experiment accompanying Ontal’s two-page research note *Before the next action*. [Read the paper](paper.pdf).
 
 Download the files together and open `index.html` in a browser. It works offline without installation. Pick a gate condition and an action, record the forecast, then select the observation. The next round uses the revised weights.
