@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Imagin — intent stage (private prototype)</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background:#070b17; color:#f4f5ff; }
+    * { box-sizing:border-box; } body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 52% 28%,#1c1740 0,#0c1025 46%,#070b17 80%); }
+    button,textarea,input { font:inherit; } button { cursor:pointer; }
+    .shell { max-width:1200px; margin:auto; padding:24px clamp(18px,4vw,54px) 44px; }
+    header { display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid #ffffff22; padding-bottom:18px; }
+    .brand { font-size:1.5rem; font-weight:650; letter-spacing:-.06em; } .brand span { color:#bcb1ff; }
+    .pill { border:1px solid #b7a8ff60; border-radius:99px; color:#d9d2ff; padding:8px 12px; font-size:.74rem; letter-spacing:.08em; text-transform:uppercase; }
+    .intro { max-width:700px; margin:48px 0 32px; } h1 { font-size:clamp(2.3rem,6vw,4.6rem); font-weight:570; letter-spacing:-.065em; line-height:1.05; margin:0 0 18px; }
+    .intro p { color:#b9c0da; line-height:1.6; margin:0; max-width:620px; }
+    .layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,.95fr); gap:24px; }
+    .panel { border:1px solid #ffffff2a; background:#101529c9; border-radius:22px; box-shadow:0 25px 80px #0005; }
+    .form { padding:26px; } .eyebrow { text-transform:uppercase; color:#a99bff; letter-spacing:.18em; font-size:.72rem; font-weight:700; margin-bottom:12px; }
+    h2 { font-size:1.32rem; font-weight:570; margin:0 0 23px; letter-spacing:-.02em; }
+    label { display:block; font-size:.89rem; color:#e1e4fa; margin:20px 0 8px; font-weight:580; }
+    .hint { display:block; color:#9ca5c2; font-size:.76rem; margin:0 0 8px; }
+    textarea,input { width:100%; border:1px solid #8b92b066; background:#0a1024; color:#fff; border-radius:12px; padding:13px 14px; outline:none; }
+    textarea { min-height:82px; resize:vertical; line-height:1.45; } input { height:47px; }
+    textarea:focus,input:focus { border-color:#b5a6ff; box-shadow:0 0 0 3px #9584ff29; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .row label { margin-top:20px; }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:25px; }
+    .primary { background:linear-gradient(135deg,#e9dcff,#a8dfff); border:0; color:#15162b; font-weight:700; padding:13px 20px; border-radius:99px; }
+    .secondary { background:transparent; border:1px solid #ffffff52; color:#eff0ff; padding:12px 17px; border-radius:99px; }
+    .stage { min-height:615px; padding:26px; position:relative; overflow:hidden; display:flex; flex-direction:column; }
+    .stage:before { content:""; position:absolute; width:360px; height:360px; left:50%; top:75px; transform:translateX(-50%); background:radial-gradient(circle,#ecdbff8c 0,#aa81fc55 14%,#45b8d144 29%,transparent 65%); filter:blur(20px); pointer-events:none; }
+    .stage-head { display:flex; justify-content:space-between; align-items:center; position:relative; z-index:1; }
+    .stage-head strong { font-size:.86rem; font-weight:600; } .stage-head small { color:#a9b0ce; }
+    .orb { height:220px; display:grid; place-items:center; position:relative; }
+    .orb i { display:block; width:120px; height:120px; border-radius:44% 56% 63% 37% / 51% 43% 57% 49%; border:2px solid #f6edffcc; background:radial-gradient(circle at 35% 32%,#fff 0,#d8dcff 17%,#b991f0 41%,#52d1de88 70%,#573d9c 100%); box-shadow:0 0 26px #b69bffbd,0 0 70px #59cddd77,inset -12px -14px 22px #5b528a88; transform:rotate(-14deg); }
+    .reflection { position:relative; z-index:1; flex:1; display:flex; flex-direction:column; }
+    .reflection h2 { margin:0 0 7px; } .reflection > p { color:#b9c0da; margin:0 0 18px; font-size:.87rem; line-height:1.5; }
+    .readout { background:#090f22d9; border:1px solid #ffffff24; padding:16px; border-radius:15px; margin-bottom:10px; }
+    .readout small { text-transform:uppercase; letter-spacing:.14em; color:#a99bff; font-size:.66rem; }
+    .readout p { margin:7px 0 0; line-height:1.42; overflow-wrap:anywhere; }
+    .refresh-cue { background:#171d39; border:1px solid #b9acff88; border-radius:15px; padding:18px; margin:0 0 16px; }
+    .refresh-cue p { margin:0 0 15px; color:#d0d4ec; line-height:1.5; font-size:.87rem; }
+    .conflict { border:1px solid #ffc89e8c; background:#2b1e2b; border-radius:15px; padding:16px; margin:0 0 14px; }
+    .conflict strong { display:block; color:#ffe1c4; margin-bottom:7px; }
+    .conflict p { color:#e4d7da; font-size:.84rem; line-height:1.5; margin:0 0 13px; }
+    .conflict .actions { margin:0; } .conflict .secondary { font-size:.78rem; padding:9px 12px; }
+    .progress { border:1px solid #a4e9d56b; background:#102b30; border-radius:15px; padding:16px; margin:0 0 14px; }
+    .progress strong { display:block; color:#c5f7e7; margin-bottom:7px; }
+    .progress p { color:#d0e5e5; font-size:.84rem; line-height:1.5; margin:0; }
+    .progress .actions { margin:12px 0 0; }
+    .state { border-top:1px solid #ffffff24; padding-top:15px; color:#bfc7e3; font-size:.78rem; line-height:1.5; }
+    .status { color:#c4f7e6; min-height:1.5em; margin-top:14px; font-size:.84rem; }
+    .foot { margin-top:18px; color:#9da6c1; font-size:.78rem; line-height:1.5; }
+    [hidden] { display:none !important; }
+    @media(max-width:840px) { .layout { grid-template-columns:1fr; } .stage { min-height:575px; } .intro { margin:35px 0 24px; } }
+    @media(max-width:500px) { .row { grid-template-columns:1fr; gap:0; } .stage,.form { padding:20px; } .shell { padding:18px 14px 30px; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header><div class="brand">imagin<span>.</span></div><div class="pill">Private guest prototype</div></header>
+    <section class="intro"><div class="eyebrow">Intent stage / iteration 01</div><h1>Make room for what you mean.</h1><p>Give the companion a goal, a boundary, and a first move. Its reflection stays beside your words so you can correct it before anything continues.</p></section>
+    <div class="layout">
+      <section class="panel form" aria-labelledby="edit-title">
+        <div class="eyebrow">Your side</div><h2 id="edit-title">Shape the moment</h2>
+        <label for="goal">What are you trying to do?</label><span class="hint">Use your own words. You can revise them at any time.</span>
+        <textarea id="goal" placeholder="Describe what you want to do."></textarea>
+        <div class="row"><div><label for="minutes">Time available</label><input id="minutes" type="number" min="1" max="1440" inputmode="numeric" placeholder="Minutes" /></div><div><label for="pace">Pace</label><input id="pace" type="text" placeholder="Describe your preferred pace." /></div></div>
+        <label for="boundary">What should this respect?</label><span class="hint">A constraint, another person's choice, or something you do not want changed.</span>
+        <textarea id="boundary" placeholder="Name something to protect or avoid."></textarea>
+        <label for="step">Your first step</label><span class="hint">The companion will use this exact step, not invent another.</span>
+        <textarea id="step" placeholder="Describe an action you would take."></textarea>
+        <div class="actions"><button id="reflect" class="primary" type="button">Reflect this back</button><button id="clear" class="secondary" type="button">Clear this visit</button></div>
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+      </section>
+      <section class="panel stage" aria-label="Companion reflection">
+        <div class="stage-head"><strong>Companion view</strong><small>Preview only · no AI call</small></div>
+        <div class="orb" aria-hidden="true"><i></i></div>
+        <div class="reflection"><div class="eyebrow">What it heard</div><h2 id="reflection-title">Your words lead.</h2><p id="reflection-subtitle">Your reflection appears here when you choose “Reflect this back.”</p>
+          <div id="refresh-cue" class="refresh-cue" hidden><p id="refresh-progress" hidden></p><button id="refresh-preview" class="primary" type="button" aria-describedby="refresh-progress">Refresh companion view</button></div>
+          <div id="readouts" hidden><div class="readout"><small>Intention</small><p id="r-goal"></p></div><div class="readout"><small>Boundary</small><p id="r-boundary"></p></div><div class="readout"><small>First move</small><p id="r-step"></p></div></div>
+          <div id="conflict" class="conflict" role="group" aria-label="Possible boundary conflict" hidden>
+            <strong>Possible conflict</strong><p>A step may cross the boundary you wrote. You can revise either statement or keep both as written. This is a simple text check, so you decide.</p>
+            <div id="conflict-actions" class="actions"><button id="edit-step" class="secondary" type="button">Edit first step</button><button id="edit-boundary" class="secondary" type="button">Edit boundary</button><button id="keep-both" class="secondary" type="button">Keep both as written</button></div>
+            <div id="conflict-kept" hidden><p>You chose to keep both statements for this preview.</p><button id="revisit-conflict" class="secondary" type="button">Revisit this choice</button></div>
+          </div>
+          <div id="progress" class="progress" hidden><strong>Did you take this first step?</strong><p id="progress-message">You can mark it here for this visit. This does not mean the whole goal is done.</p><div class="actions"><button id="step-done" class="secondary" type="button">I did this step</button><button id="step-not-yet" class="secondary" type="button" hidden>Not yet</button></div></div>
+          <div class="state" id="storage-note">Nothing is sent or saved. This prototype keeps your words only in this open page; reloading or closing it clears them. Account saving is unavailable here.</div>
+        </div>
+      </section>
+    </div>
+    <p class="foot">Design study, not a released Imagin experience. No voice, account creation, planning service, or server storage is connected.</p>
+  </main>
+  <script>
+    const fields = ['goal','minutes','pace','boundary','step'];
+    const $ = id => document.getElementById(id);
+    let reflected = false;
+    let completedMove = null;
+    const actionGroups = {
+      move:'move', put:'move', relocate:'move', shift:'move',
+      touch:'touch', use:'touch', change:'change',
+      remove:'remove', discard:'remove', delete:'remove', throw:'remove',
+      share:'share', send:'share', post:'share', email:'share'
+    };
+    function broadMoveAgainstPreservation(boundary, step) {
+      const normalize = text => text.toLowerCase().replace(/[’']/g, "'");
+      const boundaryText = normalize(boundary);
+      const stepText = normalize(step);
+      const preservation = /\b(?:leave|keep)\b[^.!?\n]{0,100}\b(?:where (?:they|it) (?:are|is)|in (?:its|their) place|in place|untouched|as (?:they|it) (?:are|is))\b/.test(boundaryText);
+      const otherPerson = /\b(?:their|his|her|someone else's|roommate'?s|housemate'?s|friend'?s)\b/.test(boundaryText);
+      // Match the object of a moving action, not broad words in a later clause
+      // such as "leave everything else where it is."
+      const broadMove = /\b(?:put|move|shift|relocate|clear|remove|pack|box)\b\s+(?:(?:up|away|out|off)\s+)?(?:all|every|everything|the whole|the entire)\b/.test(stepText);
+      return preservation && otherPerson && broadMove;
+    }
+    function possibleConflict(boundary, step) {
+      if (broadMoveAgainstPreservation(boundary, step)) return true;
+      const normalized = text => text.toLowerCase().replace(/[’']/g, '');
+      const match = normalized(boundary).match(/\b(?:do not|dont|never|avoid)\s+(move|put|relocate|shift|touch|use|change|remove|discard|delete|throw|share|send|post|email)\b([^.!?\n]*)/);
+      if (!match) return false;
+      const group = actionGroups[match[1]];
+      const stepText = normalized(step);
+      const sameAction = Object.keys(actionGroups).some(word => actionGroups[word] === group && new RegExp(`\\b${word}\\b`).test(stepText));
+      if (!sameAction) return false;
+      const protectedText = match[2];
+      if (/\b(?:anything|everything|anyone|everyone)\b/.test(protectedText)) return true;
+      const ignore = new Set(['my','your','their','our','the','a','an','any','all','of','from','into','in','on','to','with','and','or','things','stuff','it','them','that','this']);
+      const tokens = protectedText.replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(word => word.length > 2 && !ignore.has(word));
+      return tokens.some(word => new RegExp(`\\b${word}\\b`).test(stepText));
+    }
+    function moveKey() {
+      return JSON.stringify(['goal', 'boundary', 'step'].map(id => $(id).value.trim()));
+    }
+    function renderProgress() {
+      const done = completedMove !== null;
+      $('progress-message').textContent = done
+        ? 'You marked this first step done for this visit. Your larger goal may still be in progress.'
+        : 'You can mark it here for this visit. This does not mean the whole goal is done.';
+      $('step-done').hidden = done;
+      $('step-not-yet').hidden = !done;
+    }
+    function resetReflection() {
+      reflected = false;
+      completedMove = null;
+      $('readouts').hidden = true;
+      $('refresh-cue').hidden = true;
+      $('conflict').hidden = true;
+      $('conflict-kept').hidden = true;
+      $('conflict-actions').hidden = false;
+      $('progress').hidden = true;
+      renderProgress();
+      $('reflection-title').textContent = 'Your words lead.';
+      $('reflection-subtitle').textContent = 'Your reflection appears here when you choose “Reflect this back.”';
+    }
+    fields.forEach(id => $(id).addEventListener('input', () => {
+      if (reflected) {
+        reflected = false;
+        $('readouts').hidden = true;
+        $('conflict').hidden = true;
+        $('progress').hidden = true;
+        $('refresh-cue').hidden = false;
+        $('reflection-title').textContent = 'Your words changed.';
+        $('reflection-subtitle').textContent = 'Refresh this view to see your latest words.';
+        $('status').textContent = 'Your edits are ready.';
+      }
+      if ($('refresh-cue').hidden) return;
+      const progressHint = $('refresh-progress');
+      progressHint.hidden = completedMove === null;
+      progressHint.textContent = '';
+      if (completedMove !== null) {
+        progressHint.textContent = completedMove === moveKey()
+          ? 'Your first step stays marked done when you refresh.'
+          : 'Refreshing will clear the done mark. If the step still counts, you can mark it again.';
+      }
+    }));
+    function reflect() {
+      const goal = $('goal').value.trim(), step = $('step').value.trim();
+      const minutes = Number($('minutes').value);
+      if (!goal || !step) { $('status').textContent = 'Add both your goal and your first step to continue.'; (!goal ? $('goal') : $('step')).focus(); return; }
+      if ($('minutes').value && (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440)) { $('status').textContent = 'Choose a time from 1 to 1440 minutes, or leave it blank.'; $('minutes').focus(); return; }
+      $('r-goal').textContent = goal + (minutes ? ` · ${minutes} minute${minutes === 1 ? '' : 's'}` : '') + ($('pace').value.trim() ? ` · ${$('pace').value.trim()} pace` : '');
+      $('r-boundary').textContent = $('boundary').value.trim() || 'No boundary added yet. You can add one before continuing.';
+      $('r-step').textContent = step;
+      $('reflection-title').textContent = 'Is this what you meant?';
+      $('reflection-subtitle').textContent = 'If anything is off, edit it on your side and reflect again. Your original words remain editable.';
+      $('readouts').hidden = false; reflected = true;
+      $('refresh-cue').hidden = true;
+      $('conflict').hidden = !possibleConflict($('boundary').value.trim(), step);
+      $('conflict-actions').hidden = false;
+      $('conflict-kept').hidden = true;
+      $('progress').hidden = false;
+      if (completedMove !== moveKey()) completedMove = null;
+      renderProgress();
+      $('status').textContent = 'Reflection updated in this page only.';
+    }
+    $('reflect').addEventListener('click', reflect);
+    $('refresh-preview').addEventListener('click', reflect);
+    $('edit-step').addEventListener('click', () => { $('step').focus(); $('status').textContent = 'Edit your first step, then refresh the companion view.'; });
+    $('edit-boundary').addEventListener('click', () => { $('boundary').focus(); $('status').textContent = 'Edit your boundary, then refresh the companion view.'; });
+    $('keep-both').addEventListener('click', () => {
+      $('conflict-actions').hidden = true;
+      $('conflict-kept').hidden = false;
+      $('status').textContent = 'Both statements kept as written for this preview.';
+      $('revisit-conflict').focus();
+    });
+    $('revisit-conflict').addEventListener('click', () => {
+      $('conflict-kept').hidden = true;
+      $('conflict-actions').hidden = false;
+      $('status').textContent = 'You can review either statement or keep both as written.';
+      $('edit-step').focus();
+    });
+    $('step-done').addEventListener('click', () => {
+      completedMove = moveKey();
+      renderProgress();
+      $('status').textContent = 'First step marked done in this page only.';
+      $('step-not-yet').focus();
+    });
+    $('step-not-yet').addEventListener('click', () => {
+      completedMove = null;
+      renderProgress();
+      $('status').textContent = 'First step marked not yet in this page only.';
+      $('step-done').focus();
+    });
+    $('clear').addEventListener('click', () => { fields.forEach(id => $(id).value = ''); resetReflection(); $('status').textContent = 'This visit has been cleared.'; $('goal').focus(); });
+  </script>
+</body>
+</html>
